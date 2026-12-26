@@ -52,9 +52,10 @@ function render() {
     const row = document.createElement('div');
     row.className = 'row' + (p[1] ? '' : ' zero');
     row.innerHTML = '<input class="name" autocapitalize="none"><span class="sp"></span>' +
+      '<button class="plus" aria-label="remove point">−</button>' +
       '<input class="n" inputmode="numeric" pattern="[0-9]*">' +
       '<button class="plus" aria-label="add point">+</button>';
-    const [name, , n, plus] = row.children;
+    const [name, , minus, n, plus] = row.children;
     name.value = p[0]; n.value = p[1]; fit(name);
     name.oninput = () => { p[0] = name.value; fit(name); save(); };
     name.onblur = () => { if (!name.value.trim()) { people.splice(i, 1); save(); render(); } };
@@ -62,6 +63,7 @@ function render() {
     n.oninput = () => { p[1] = parseInt(n.value, 10) || 0; row.classList.toggle('zero', !p[1]); save(); };
     n.onblur = () => { n.value = p[1]; };
     plus.onclick = () => { p[1]++; n.value = p[1]; row.classList.remove('zero'); save(); };
+    minus.onclick = () => { if (!p[1]) return; p[1]--; n.value = p[1]; row.classList.toggle('zero', !p[1]); save(); };
     [name, n].forEach(el => el.onkeydown = e => { if (e.key === 'Enter') el.blur(); });
     list.appendChild(row);
   });
