@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)">
+<title>score</title>
+<style>
+  :root { --fg:#454545; --muted:#b5b5b5; --bg:#fff; --tap:#f2f2f2; }
+  @media (prefers-color-scheme: dark) { :root { --fg:#e5e5e5; --muted:#5a5a5a; --bg:#1c1c1e; --tap:#2c2c2e; } }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; background:var(--bg); color:var(--fg);
+    font:19px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+    padding:max(28px, env(safe-area-inset-top)) 24px 40px; }
+  h1 { font-size:34px; font-weight:700; margin:0 0 48px; letter-spacing:-.5px; }
+  .row { display:flex; align-items:center; min-height:46px; }
+  input { font:inherit; color:inherit; background:none; border:0; outline:0; padding:0; margin:0; }
+  .name { flex:0 1 auto; min-width:0; width:1ch; }
+  .dash { margin:0 .3em; }
+  .n { width:2.5ch; font-variant-numeric:tabular-nums; }
+  .zero .dash, .zero .n { color:var(--muted); }
+  .sp { flex:1; }
+  .plus { font:inherit; font-size:24px; line-height:1; color:var(--muted); background:none; border:0;
+    width:46px; height:46px; border-radius:23px; cursor:pointer; touch-action:manipulation; }
+  .plus:active { background:var(--tap); color:var(--fg); }
+  .add { color:var(--fg); width:100%; }
+  .add::placeholder { color:var(--muted); }
+</style>
+</head>
+<body>
+<h1>score</h1>
+<div id="list"></div>
+<div class="row"><input class="add" id="add" placeholder="add name" enterkeyhint="done" autocapitalize="none"></div>
+<script>
+const KEY = 'score-v1';
+let people = JSON.parse(localStorage.getItem(KEY) || 'null') || [
+  ['aunt denise', 3], ['ainslie', 0], ['favia', 0], ['uncle peter', 0],
+  ['paul', 0], ['michael', 0], ['ben', 1], ['jpw', 0],
+];
+const save = () => localStorage.setItem(KEY, JSON.stringify(people));
+const list = document.getElementById('list');
+
+// size an input to its text so the " - n" sits right after the name, like a note
+const fit = el => { el.style.width = Math.max(el.value.length, el.placeholder.length, 1) + 1 + 'ch'; };
+
+function render() {
+  list.textContent = '';
+  people.forEach((p, i) => {
+    const row = document.createElement('div');
+    row.className = 'row' + (p[1] ? '' : ' zero');
+    row.innerHTML = '<input class="name" autocapitalize="none"><span class="dash">-</span>' +
+      '<input class="n" inputmode="numeric" pattern="[0-9]*"><span class="sp"></span>' +
+      '<button class="plus" aria-label="add point">+</button>';
+    const [name, , n, , plus] = row.children;
+    name.value = p[0]; n.value = p[1]; fit(name);
+    name.oninput = () => { p[0] = name.value; fit(name); save(); };
+    name.onblur = () => { if (!name.value.trim()) { people.splice(i, 1); save(); render(); } };
+    n.onfocus = () => n.select();
+    n.oninput = () => { p[1] = parseInt(n.value, 10) || 0; row.classList.toggle('zero', !p[1]); save(); };
+    n.onblur = () => { n.value = p[1]; };
+    plus.onclick = () => { p[1]++; n.value = p[1]; row.classList.remove('zero'); save(); };
+    [name, n].forEach(el => el.onkeydown = e => { if (e.key === 'Enter') el.blur(); });
+    list.appendChild(row);
+  });
+}
+
+const add = document.getElementById('add');
+add.onkeydown = e => {
+  if (e.key !== 'Enter' || !add.value.trim()) return;
+  people.push([add.value.trim(), 0]); add.value = ''; save(); render();
+};
+render();
+</script>
+</body>
+</html>
