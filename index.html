@@ -39,6 +39,8 @@ let people = JSON.parse(localStorage.getItem(KEY) || 'null') || [
   ['paul', 0], ['michael', 0], ['ben', 1], ['jpw', 0],
 ];
 const save = () => localStorage.setItem(KEY, JSON.stringify(people));
+// ask the browser not to evict our storage under pressure (no-op where unsupported)
+navigator.storage?.persist?.();
 const list = document.getElementById('list');
 
 // size the name input to its text so a tap on the empty middle doesn't start editing
